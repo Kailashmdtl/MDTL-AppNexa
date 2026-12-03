@@ -1,0 +1,56 @@
+server:
+  port: 8087
+  # Real client IP when called through the gateway.
+  forward-headers-strategy: native
+
+spring:
+  application:
+    name: runtime-service
+  datasource:
+    # All values come from environment variables. Never commit a password.
+    url: ${APPFORGE_DB_URL:jdbc:sqlserver://172.29.57.35:1433;databaseName=MDTL_APPFORGE;encrypt=true;trustServerCertificate=true}
+    username: ${APPFORGE_DB_USERNAME:empro_trainee}
+    password: ${APPFORGE_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+    # Services share one database, so each keeps its own history table.
+    table: flyway_history_runtime
+
+appforge:
+  security:
+    enabled: true
+    jwt-secret: ${APPFORGE_JWT_SECRET:}
+  cors:
+    allowed-origins: ${APPFORGE_CORS_ORIGINS:http://localhost:4200}
+  public:
+    # Member signup/login attempts per client IP per minute (in-memory, per instance).
+    rate-limit-per-minute: ${APPFORGE_PUBLIC_RATE_LIMIT:10}
+  public-site:
+    # Absolute site URL used in RSS links; {slug} is replaced with the site slug.
+    base-url: ${APPFORGE_PUBLIC_SITE_BASE_URL:http://localhost:4200/site/{slug}}
+  rules:
+    # Call workflow-service rules on record create/update/submit.
+    enabled: ${APPFORGE_RULES_ENABLED:true}
+  services:
+    application:
+      url: ${APPFORGE_APPLICATION_URL:http://localhost:8083}
+    designer:
+      url: ${APPFORGE_DESIGNER_URL:http://localhost:8084}
+    datasource:
+      url: ${APPFORGE_DATASOURCE_URL:http://localhost:8085}
+    workflow:
+      url: ${APPFORGE_WORKFLOW_URL:http://localhost:8086}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

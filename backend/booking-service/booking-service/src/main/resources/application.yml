@@ -1,0 +1,50 @@
+server:
+  port: 8092
+
+spring:
+  application:
+    name: booking-service
+  datasource:
+    # All values come from environment variables. Never commit a password.
+    url: ${APPFORGE_DB_URL:jdbc:sqlserver://172.29.57.35:1433;databaseName=MDTL_APPFORGE;encrypt=true;trustServerCertificate=true}
+    username: ${APPFORGE_DB_USERNAME:}
+    password: ${APPFORGE_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    # Services share one database, so each keeps its own history table.
+    table: flyway_history_booking
+
+appforge:
+  security:
+    enabled: true
+    jwt-secret: ${APPFORGE_JWT_SECRET:}
+    dev-random-secret: false
+  cors:
+    allowed-origins: ${APPFORGE_CORS_ORIGINS:http://localhost:4200}
+  services:
+    integration:
+      url: ${APPFORGE_INTEGRATION_URL:http://localhost:8089}
+      # Optional platform JWT for the reminder job (no user request to forward a token from).
+      token: ${APPFORGE_INTEGRATION_TOKEN:}
+  booking:
+    reminders:
+      enabled: false
+      interval-ms: 300000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

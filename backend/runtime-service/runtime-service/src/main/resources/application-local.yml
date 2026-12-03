@@ -1,0 +1,26 @@
+# Local development: security off, SQL logged.
+appforge:
+  security:
+    enabled: false
+    # No APPFORGE_JWT_SECRET needed here: member tokens use a random in-memory key (warning logged).
+    dev-random-secret: true
+
+spring:
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    com.mdtl.appforge: DEBUG
+
+---
+# Local database: H2 file, no server or password needed.
+# SQL Server is switched off, not removed: run with profiles "local,mssql" to use it again (settings in application.yml).
+spring:
+  config:
+    activate:
+      on-profile: "!mssql"
+  datasource:
+    url: "jdbc:h2:file:${APPFORGE_H2_DIR:${user.home}/.appforge/h2}/runtime;MODE=MSSQLServer;DATABASE_TO_UPPER=false"
+    username: sa
+    password: ""

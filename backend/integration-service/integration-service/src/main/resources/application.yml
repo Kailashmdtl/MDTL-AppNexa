@@ -1,0 +1,67 @@
+server:
+  port: 8089
+  # Real client IP when called through the gateway.
+  forward-headers-strategy: native
+
+spring:
+  application:
+    name: integration-service
+  datasource:
+    # All values come from environment variables. Never commit a password.
+    url: ${APPFORGE_DB_URL:jdbc:sqlserver://172.29.57.35:1433;databaseName=MDTL_APPFORGE;encrypt=true;trustServerCertificate=true}
+    username: ${APPFORGE_DB_USERNAME:}
+    password: ${APPFORGE_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+    # Services share one database, so each keeps its own history table.
+    table: flyway_history_integration
+  mail:
+    host: ${APPFORGE_SMTP_HOST:}
+    port: ${APPFORGE_SMTP_PORT:587}
+    username: ${APPFORGE_SMTP_USERNAME:}
+    password: ${APPFORGE_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${APPFORGE_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${APPFORGE_SMTP_STARTTLS:true}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
+appforge:
+  security:
+    enabled: true
+    jwt-secret: ${APPFORGE_JWT_SECRET:}
+  cors:
+    allowed-origins: ${APPFORGE_CORS_ORIGINS:http://localhost:4200}
+  integration:
+    # Base64 of 32 random bytes; used for AES-GCM encryption of webhook/connector secrets.
+    encryption-key: ${APPFORGE_ENCRYPTION_KEY:}
+    allow-ephemeral-key: false
+    allow-private-targets: false
+    public-base-url: ${APPFORGE_INTEGRATION_PUBLIC_URL:http://localhost:8089}
+    mail-from: ${APPFORGE_SMTP_FROM:noreply@appforge.local}
+    http:
+      connect-timeout-ms: 5000
+      read-timeout-ms: 15000
+    webhook:
+      max-attempts: 3
+      backoff-ms: 1000
+    incoming:
+      max-payload-bytes: 262144
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    mail:
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

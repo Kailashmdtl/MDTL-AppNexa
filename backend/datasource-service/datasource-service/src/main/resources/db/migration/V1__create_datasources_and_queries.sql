@@ -1,0 +1,46 @@
+CREATE TABLE datasource_datasources (
+    id               BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    tenant_id        NVARCHAR(64)   DEFAULT 'default' NOT NULL,
+    name             NVARCHAR(150)  NOT NULL,
+    type             NVARCHAR(20)   NOT NULL,
+    host             NVARCHAR(255)  NULL,
+    port             INT            NULL,
+    database_name    NVARCHAR(255)  NULL,
+    username         NVARCHAR(150)  NULL,
+    extra_params     NVARCHAR(1000) NULL,
+    base_url         NVARCHAR(1000) NULL,
+    headers_json     NVARCHAR(4000) NULL,
+    secret_header    NVARCHAR(100)  NULL,
+    secret_encrypted NVARCHAR(4000) NULL,
+    read_only        BIT            DEFAULT 0 NOT NULL,
+    created_by       NVARCHAR(64)   NULL,
+    created_at       DATETIME2      NOT NULL,
+    updated_by       NVARCHAR(64)   NULL,
+    updated_at       DATETIME2      NULL,
+    row_version      BIGINT         DEFAULT 0 NOT NULL,
+    CONSTRAINT uk_datasource_datasources_tenant_name UNIQUE (tenant_id, name)
+);
+
+CREATE TABLE datasource_queries (
+    id                BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    tenant_id         NVARCHAR(64)   DEFAULT 'default' NOT NULL,
+    datasource_id     BIGINT         NOT NULL,
+    application_id    BIGINT         NOT NULL,
+    name              NVARCHAR(150)  NOT NULL,
+    sql_text          NVARCHAR(4000) NULL,
+    rest_method       NVARCHAR(10)   NULL,
+    rest_path         NVARCHAR(2000) NULL,
+    rest_headers_json NVARCHAR(4000) NULL,
+    rest_body         NVARCHAR(4000) NULL,
+    parameters_json   NVARCHAR(4000) NULL,
+    run_on_page_load  BIT            DEFAULT 0 NOT NULL,
+    timeout_seconds   INT            DEFAULT 30 NOT NULL,
+    created_by        NVARCHAR(64)   NULL,
+    created_at        DATETIME2      NOT NULL,
+    updated_by        NVARCHAR(64)   NULL,
+    updated_at        DATETIME2      NULL,
+    row_version       BIGINT         DEFAULT 0 NOT NULL,
+    CONSTRAINT fk_datasource_queries_datasource FOREIGN KEY (datasource_id) REFERENCES datasource_datasources (id),
+    CONSTRAINT uk_datasource_queries_app_name UNIQUE (tenant_id, application_id, name)
+);
+CREATE INDEX ix_datasource_queries_tenant_app ON datasource_queries (tenant_id, application_id);

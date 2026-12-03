@@ -1,0 +1,113 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # The gateway is the edge: GatewayAuthFilter drops X-Forwarded-* sent by clients, then the real ones are added.
+          trusted-proxies: ".*"
+          routes:
+            - id: identity
+              uri: ${APPFORGE_IDENTITY_URL:http://localhost:8081}
+              predicates:
+                - Path=/identity/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: tenant
+              uri: ${APPFORGE_TENANT_URL:http://localhost:8082}
+              predicates:
+                - Path=/tenant/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: application
+              uri: ${APPFORGE_APPLICATION_URL:http://localhost:8083}
+              predicates:
+                - Path=/application/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: designer
+              uri: ${APPFORGE_DESIGNER_URL:http://localhost:8084}
+              predicates:
+                - Path=/designer/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: datasource
+              uri: ${APPFORGE_DATASOURCE_URL:http://localhost:8085}
+              predicates:
+                - Path=/datasource/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: workflow
+              uri: ${APPFORGE_WORKFLOW_URL:http://localhost:8086}
+              predicates:
+                - Path=/workflow/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: runtime
+              uri: ${APPFORGE_RUNTIME_URL:http://localhost:8087}
+              predicates:
+                - Path=/runtime/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: template
+              uri: ${APPFORGE_TEMPLATE_URL:http://localhost:8088}
+              predicates:
+                - Path=/template/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: integration
+              uri: ${APPFORGE_INTEGRATION_URL:http://localhost:8089}
+              predicates:
+                - Path=/integration/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: reporting
+              uri: ${APPFORGE_REPORTING_URL:http://localhost:8090}
+              predicates:
+                - Path=/reporting/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: commerce
+              uri: ${APPFORGE_COMMERCE_URL:http://localhost:8091}
+              predicates:
+                - Path=/commerce/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+            - id: booking
+              uri: ${APPFORGE_BOOKING_URL:http://localhost:8092}
+              predicates:
+                - Path=/booking/**
+              filters:
+                - StripPrefix=1
+                - RemoveRequestHeader=Origin
+
+appforge:
+  security:
+    # Must be the same value as in identity-service.
+    jwt-secret: ${APPFORGE_JWT_SECRET:}
+  gateway:
+    # Only users of this organization may manage the list of tenants.
+    platform-tenant: default
+  cors:
+    allowed-origins: ${APPFORGE_CORS_ORIGINS:http://localhost:4200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

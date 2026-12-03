@@ -1,0 +1,40 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: designer-service
+  datasource:
+    # All values come from environment variables. Never commit a password.
+    url: ${APPFORGE_DB_URL:jdbc:sqlserver://172.29.57.35:1433;databaseName=MDTL_APPFORGE;encrypt=true;trustServerCertificate=true}
+    username: ${APPFORGE_DB_USERNAME:empro_trainee}
+    password: ${APPFORGE_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+    # Services share one database, so each keeps its own history table.
+    table: flyway_history_designer
+
+appforge:
+  security:
+    enabled: true
+    jwt-secret: ${APPFORGE_JWT_SECRET:}
+  cors:
+    allowed-origins: ${APPFORGE_CORS_ORIGINS:http://localhost:4200}
+  services:
+    application:
+      url: ${APPFORGE_APPLICATION_URL:http://localhost:8083}
+      validate-application: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

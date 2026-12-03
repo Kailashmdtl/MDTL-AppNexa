@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:designer;MODE=MSSQLServer;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+    table: flyway_history_designer
+
+appforge:
+  security:
+    enabled: false
+  services:
+    application:
+      validate-application: false

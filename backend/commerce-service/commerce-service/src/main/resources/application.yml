@@ -1,0 +1,43 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: commerce-service
+  datasource:
+    # All values come from environment variables. Never commit a password.
+    url: ${APPFORGE_DB_URL:jdbc:sqlserver://172.29.57.35:1433;databaseName=MDTL_APPFORGE;encrypt=true;trustServerCertificate=true}
+    username: ${APPFORGE_DB_USERNAME:}
+    password: ${APPFORGE_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+    # Services share one database, so each keeps its own history table.
+    table: flyway_history_commerce
+
+appforge:
+  security:
+    enabled: true
+    jwt-secret: ${APPFORGE_JWT_SECRET:}
+  cors:
+    allowed-origins: ${APPFORGE_CORS_ORIGINS:http://localhost:4200}
+  commerce:
+    events:
+      # POST order.paid to integration-service /api/v1/events (best effort, never fails checkout).
+      enabled: ${APPFORGE_COMMERCE_EVENTS_ENABLED:false}
+  services:
+    integration:
+      url: ${APPFORGE_INTEGRATION_URL:http://localhost:8089}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

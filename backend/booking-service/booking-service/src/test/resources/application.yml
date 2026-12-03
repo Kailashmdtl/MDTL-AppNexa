@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:appforge;MODE=MSSQLServer;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+    table: flyway_history_booking
+
+appforge:
+  security:
+    enabled: false
+    # No APPFORGE_JWT_SECRET needed: member tokens use a random in-memory key.
+    dev-random-secret: true
+  booking:
+    reminders:
+      enabled: false
